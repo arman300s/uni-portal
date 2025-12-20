@@ -3,9 +3,6 @@ package controllers
 import (
 	"encoding/json"
 	"net/http"
-	"strconv"
-
-	"github.com/gorilla/mux"
 
 	"github.com/arman300s/uni-portal/internal/core/contracts"
 	"github.com/arman300s/uni-portal/internal/core/services"
@@ -155,15 +152,6 @@ func (c *AdminSubjectController) DeleteSubject(w http.ResponseWriter, r *http.Re
 	}
 
 	writeJSON(w, http.StatusOK, map[string]string{"message": "subject deleted successfully"})
-}
-
-func parseSubjectID(r *http.Request) (uint, error) {
-	idStr := mux.Vars(r)["id"]
-	val, err := strconv.ParseUint(idStr, 10, 32)
-	if err != nil {
-		return 0, err
-	}
-	return uint(val), nil
 }
 
 func subjectResponse(subject *models.Subject) map[string]interface{} {

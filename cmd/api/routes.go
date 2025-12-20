@@ -41,6 +41,9 @@ func SetupRoutes(r *mux.Router, deps RouteDeps) {
 	admin.HandleFunc("/users/{id}", deps.User.DeleteUser).Methods("DELETE")
 	admin.HandleFunc("/users/create", deps.User.CreateUser).Methods("POST")
 
+	// Statistics
+	admin.HandleFunc("/stats", deps.User.GetStats).Methods("GET")
+
 	// Subject management
 	admin.HandleFunc("/subjects", deps.AdminSubject.ListSubjects).Methods("GET")
 	admin.HandleFunc("/subjects/{id}", deps.AdminSubject.GetSubject).Methods("GET")
@@ -54,6 +57,9 @@ func SetupRoutes(r *mux.Router, deps RouteDeps) {
 	student.Use(middleware.LoadUserMiddleware)
 	student.Use(middleware.RequireRole("student"))
 	student.HandleFunc("/subjects", deps.Student.ListSubjects).Methods("GET")
+	student.HandleFunc("/enrollments", deps.Student.ListMyEnrollments).Methods("GET")
+	student.HandleFunc("/enrollments", deps.Student.EnrollInSubject).Methods("POST")
+	student.HandleFunc("/enrollments/{id}", deps.Student.UnenrollFromSubject).Methods("DELETE")
 
 	// Teacher routes
 	teacher := r.PathPrefix("/teacher").Subrouter()
@@ -61,4 +67,5 @@ func SetupRoutes(r *mux.Router, deps RouteDeps) {
 	teacher.Use(middleware.LoadUserMiddleware)
 	teacher.Use(middleware.RequireRole("teacher"))
 	teacher.HandleFunc("/subjects", deps.Teacher.ListMySubjects).Methods("GET")
+	teacher.HandleFunc("/subjects/{id}/students", deps.Teacher.ListSubjectStudents).Methods("GET")
 }

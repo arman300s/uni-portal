@@ -14,11 +14,15 @@ import (
 
 // UserController manages user/admin endpoints.
 type UserController struct {
-	service *services.UserService
+	service      *services.UserService
+	statsService *services.StatsService
 }
 
-func NewUserController(service *services.UserService) *UserController {
-	return &UserController{service: service}
+func NewUserController(service *services.UserService, statsService *services.StatsService) *UserController {
+	return &UserController{
+		service:      service,
+		statsService: statsService,
+	}
 }
 
 // Me godoc
@@ -175,6 +179,23 @@ func (c *UserController) DeleteUser(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusOK, map[string]string{"message": "user deleted successfully"})
+}
+
+// GetStats godoc
+// @Summary Get system statistics
+// @Tags admin-stats
+// @Produce json
+// @Security ApiKeyAuth
+// @Success 200 {object} services.StatsDTO
+// @Failure 500 {object} ErrorResponse
+// @Router /admin/stats [get]
+func (c *UserController) GetStats(w http.ResponseWriter, r *http.Request) {
+	stats, err := c.statsService.GetStats(r.Context())
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "failed to get statistics", nil)
+		return
+	}
+	writeJSON(w, http.StatusOK, stats)
 }
 
 func parseIDParam(r *http.Request) (uint, error) {

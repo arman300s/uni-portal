@@ -113,6 +113,10 @@ func (s *UserService) CreateUser(ctx context.Context, input contracts.CreateUser
 		return nil, err
 	}
 
+	// Invalidate cache
+	cacheKey := "users:all"
+	_ = cache.RDB.Del(ctx, cacheKey)
+
 	return mapToUserDTO(&user), nil
 }
 
@@ -141,7 +145,15 @@ func (s *UserService) UpdateUserRole(ctx context.Context, id uint, input contrac
 	}
 
 	user.RoleID = &role.ID
-	return s.users.Save(ctx, user)
+	if err := s.users.Save(ctx, user); err != nil {
+		return err
+	}
+
+	// Invalidate cache
+	cacheKey := "users:all"
+	_ = cache.RDB.Del(ctx, cacheKey)
+
+	return nil
 }
 
 func (s *UserService) DeleteUser(ctx context.Context, id uint) error {
@@ -151,6 +163,11 @@ func (s *UserService) DeleteUser(ctx context.Context, id uint) error {
 		}
 		return err
 	}
+
+	// Invalidate cache
+	cacheKey := "users:all"
+	_ = cache.RDB.Del(ctx, cacheKey)
+
 	return nil
 }
 
