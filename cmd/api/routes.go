@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/gorilla/mux"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 	httpSwagger "github.com/swaggo/http-swagger"
 
 	"github.com/arman300s/uni-portal/internal/http/controllers"
@@ -22,6 +23,8 @@ type RouteDeps struct {
 func SetupRoutes(r *mux.Router, deps RouteDeps) {
 	// Swagger docs
 	r.PathPrefix("/swagger/").Handler(httpSwagger.WrapHandler)
+	// Prometheus metrics
+	r.Handle("/metrics", promhttp.Handler()).Methods("GET")
 
 	// Public routes
 	r.HandleFunc("/signup", deps.Auth.Signup).Methods("POST")

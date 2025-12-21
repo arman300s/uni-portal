@@ -1,0 +1,47 @@
+groups:
+  - name: uni-portal
+    rules:
+      - alert: ApiTargetDown
+        expr: up{job="uni-portal-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "API target down"
+          description: "Prometheus cannot scrape the API metrics endpoint."
+
+      - alert: WorkerTargetDown
+        expr: up{job="uni-portal-worker"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Worker target down"
+          description: "Prometheus cannot scrape the worker metrics endpoint."
+
+      - alert: HighHttp5xxRate
+        expr: (sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m]))) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High 5xx error rate"
+          description: "More than 5% of HTTP requests are 5xx over the last 5 minutes."
+
+      - alert: HighP95Latency
+        expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le)) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High p95 latency"
+          description: "p95 HTTP latency is above 0.5s over the last 5 minutes."
+
+      - alert: TaskFailures
+        expr: sum(rate(task_failed_total[5m])) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Task failures detected"
+          description: "Some background tasks are failing."

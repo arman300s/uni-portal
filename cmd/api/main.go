@@ -76,6 +76,8 @@ func main() {
 
 	// Add logging middleware
 	r.Use(middleware.LoggingMiddleware)
+	// Add metrics middleware
+	r.Use(middleware.MetricsMiddleware)
 
 	SetupRoutes(r, routeDeps)
 

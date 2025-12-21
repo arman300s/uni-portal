@@ -1,0 +1,16 @@
+global:
+  scrape_interval: 15s
+
+rule_files:
+  - "alerts.yml"
+
+scrape_configs:
+  - job_name: "uni-portal-api"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["api:8079"]
+
+  - job_name: "uni-portal-worker"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["worker:9091"]
